@@ -1,0 +1,94 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>层间 · 收纳规划</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233832;background:#fafaf7;font:14px Arial,"PingFang SC",sans-serif;--g:#216953}header,flex,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}header{padding:0 4%;height:70px;background:white;border-bottom:1px solid #e0e4df}strong{font-size:21px;letter-spacing:2px}small,p{color:#697972;font-size:13px;line-height:1.65}button,input{font:inherit;color:inherit}button{background:white;border:1px solid #dee4de;border-radius:10px;padding:10px 14px;cursor:pointer}button:hover,.on{background:#ecf6ef;border-color:var(--g);color:var(--g)}.solid,.tag.on{background:var(--g);color:white}main{display:grid;grid-template-columns:1fr 388px;max-width:1480px;margin:22px auto;padding:0 3%;gap:20px}section,aside{border-radius:20px;border:1px solid #e1e4dd;overflow:hidden}section{position:relative;background:radial-gradient(ellipse at 40% 35%,#faf9f4,#eae8df);min-height:660px}canvas{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:none;cursor:grab}article{position:absolute;left:26px;top:25px;pointer-events:none}h1{font-size:25px;margin:6px 0}h2{font-size:18px;margin:0}h3{font-size:14px;margin:0 0 13px}.tag{position:absolute;transform:translateY(-50%);padding:7px 12px;border-radius:24px;font-size:12px;box-shadow:0 3px 12px #2233220c}.tag:before{content:'';position:absolute;right:100%;top:50%;width:34px;border-top:1px solid #789387}.bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;background:white;padding:4px;border-radius:13px;box-shadow:0 4px 16px #3331}.bar button{border:0}.bar .on{background:#e4efe8}aside{background:white;padding:24px}.grid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;margin:14px 0}.grid button{padding:10px 2px;font-size:13px}hr{margin:20px 0;border:none;border-top:1px solid #e8eae6}input[type=number]{width:66px;border:1px solid #dce2db;border-radius:8px;text-align:center;padding:7px 0}input[type=range]{width:100%;accent-color:var(--g);min-width:50px}.dim{margin:12px 0}.dim label{width:42px;flex:none}.note{border-radius:12px;background:#edf5ef;color:#255b48;padding:14px;line-height:1.8;font-size:13px}.bad{color:#994220;background:#fff0e1}.link{padding:0;border:none;color:var(--g);font-size:13px}dialog{border:0;border-radius:18px;padding:26px;width:min(94%,475px)}dialog::backdrop{background:#172e2659}a{color:var(--g)}.sw{width:25px;height:25px;border-radius:50%;padding:0;margin-left:10px}.sw.on{outline:2px solid var(--g);outline-offset:3px}footer{margin:0 auto 22px;text-align:center;padding:0 14px}.mini{display:flex;align-items:end;justify-content:center;height:32px;gap:2px;margin-bottom:7px}.mini i{background:#a5bba6;border:1px solid #72987f;border-radius:3px;position:relative}.mini i:after{content:'';position:absolute;left:30%;width:40%;height:2px;top:4px;background:white}.mini i:nth-child(even){background:#e2c39d;border-color:#c99f70}
+@media(max-width:940px){main{grid-template-columns:1fr 340px}aside{padding:17px}article{left:14px;top:12px}h1{font-size:19px}.tag:before{width:12px}}
+@media(max-width:760px){main{display:block;margin:10px auto}section{min-height:490px;height:59vh;margin-bottom:12px}header small{display:none}header{height:58px}header button{padding:8px}article small:first-child{display:none}.tag{padding:6px 8px}.bar{bottom:10px}.bar button{padding:8px 12px}}
+#counts{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(53px,1fr))}#tools{position:absolute;right:16px;top:18px;display:flex;background:white;padding:3px;border-radius:12px;box-shadow:0 3px 12px #2233220c}#tools button{border:0;font-size:13px;padding:8px 12px}#tools .on{background:var(--g);color:white}
+@media(max-width:940px){#tools{top:12px;right:8px}#tools button{padding:7px;font-size:12px}article small:first-child{display:none}}
+@media(max-width:380px){h1{font-size:16px}article small{font-size:11px}}
+
+section{container-type:inline-size}
+#legend{display:block;color:#426555;font-size:12px;margin-top:3px}
+.tag{border-radius:11px;text-align:left;padding:9px 12px;white-space:nowrap;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+.tag b{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.tag em{opacity:.8;font:11px Arial}
+.tag>span{display:flex;gap:10px}
+.tag:before{width:min(36px,3.2cqw)}
+.tag.left:before{right:auto;left:100%}
+@container(max-width:700px){
+.tag{padding:7px 8px;font-size:12px}
+.tag>span{gap:5px}
+article{top:12px;left:13px}
+article small:first-child{display:none}
+h1{font-size:18px}
+}
+@container(max-width:550px){
+.tag{padding:5px 8px;min-width:68px;font-size:12px;line-height:1.28}
+.tag b{gap:5px;margin-bottom:2px}
+.tag>span{display:block}
+.tag>span span{display:block}
+.tag em{font-size:10px}
+#legend{font-size:11px;margin-top:0}
+}
+@container(max-width:360px){.tag{padding:4px;min-width:60px;font-size:11px}h1{font-size:16px}}
+
+#matrix{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin:12px 0 5px}
+#cells{display:grid;gap:2px;height:80px;align-self:center}
+#cells button{border-radius:3px;padding:0;background:#f4f5f1}
+#cells .filled{background:#76a591;border-color:#50876f}
+#cells button:hover{background:var(--g)}
+#cols,#rows{display:flex;align-items:center;justify-content:space-between;font-size:13px;height:42px}
+#matrix input{width:36px;padding:6px 0;appearance:textfield}
+#matrix input::-webkit-inner-spin-button{appearance:none}
+#matrix button:not(#cells button){font-size:17px;padding:4px 8px}
+#matrix button:disabled{opacity:.35}
+#auto{accent-color:var(--g);vertical-align:middle}
+#maxn{font-size:12px}
+aside hr{margin:14px 0}
+aside .dim{margin:8px 0}
+#plans button:nth-child(2) .mini i{height:26px!important;background:repeating-linear-gradient(#a5bba6 0 7px,white 7px 9px)}
+@media(min-width:761px){section{position:sticky;top:8px;height:min(100%,calc(100vh - 24px));min-height:min(660px,95vh)}}
+
+@media(max-width:950px){header small{display:none}}
+#show,#opening{accent-color:var(--g)}#fabric{background:#f4f5ef;padding:12px;border-radius:12px;font-size:13px;margin-top:10px}
+#fabric flex{margin-bottom:10px;white-space:nowrap}#fabric select{border:1px solid #d9dfd7;border-radius:6px;padding:5px;background:white;color:inherit}#fabric small{display:block;font-size:12px}#fabric input[type=number]{width:55px}#kinds{margin:9px 0 16px}#kinds button{padding:8px 0}
+#kinds svg{display:block;margin:auto auto 4px;width:40px;height:28px}
+
+header{padding:0 2%}
+main{max-width:1720px;padding:0 2%;gap:16px}
+#library,#openLib{display:none}
+#racks{background:white;border:1px solid #e1e4dd;border-radius:18px;padding:20px 14px;position:sticky;top:8px;max-height:calc(100dvh - 20px);overflow:auto}
+#findRack{margin:18px 0 6px;width:100%;background:#f6f7f4;padding:11px;border:1px solid #e4e8e2;border-radius:9px;font-size:13px}
+#groups details+details{border-top:1px solid #eef0ec;margin-top:14px}
+#groups summary{padding:16px 4px 11px;cursor:pointer;color:#40534c;font-weight:600}
+#groups summary small{float:right}
+#groups button{width:100%;align-items:center;text-align:left;gap:10px;padding:12px 7px;font-size:13px;border-color:transparent;margin-bottom:4px}
+#groups button:not([hidden]){display:flex}
+#groups button.on{border-color:#82ae99}
+#groups svg{width:34px;height:54px;flex:none}
+#groups small{font-size:12px;font-weight:400}
+#groups b{display:block;margin-bottom:4px}
+#drawer{margin:0;height:100dvh;max-height:none;padding:0;width:min(300px,90vw);border-radius:0 16px 16px 0}
+#drawer #racks{border:none}
+#openLib{font-size:13px;padding:8px}
+@media(min-width:1140px){body:not(.folded) main{grid-template-columns:clamp(214px,17vw,258px) minmax(0,1fr) 370px}body:not(.folded) #library{display:block}body.folded #openLib{display:block}}
+@media(max-width:1139px){#openLib{display:block}}
+@media(max-width:480px){header{padding:0 10px}header flex{gap:5px}header button{padding:8px 6px;font-size:13px}header svg{display:none}strong{font-size:17px}}
+</style>
+<header><flex><button id=openLib aria-label="打开柜型库">☰ 柜型</button><svg width="33" height="36" viewBox="0 0 36 36" fill="none" stroke="#216953" stroke-width="3" stroke-linejoin="round"><path d="M3 10L18 3 33 10 18 17Z M3 18L18 25 33 18 M3 26L18 33 33 26"/></svg><strong>层间</strong><small>｜　收纳规划器</small></flex><flex><button id=measure>校准层板</button><button class=solid id=list>查看清单 ↗</button></flex></header>
+<dialog id=drawer></dialog><main><div id=library><nav id=racks aria-label="柜型库"><flex><h2>柜型库</h2><button id=fold class=link aria-label="收起柜型库">收起 ‹</button></flex><input type=search id=findRack placeholder="搜索品牌、柜型或货号" aria-label="搜索柜型"><div id=groups></div><p id=noMatch hidden>没有匹配的柜型</p></nav></div><section id=stage><canvas id=c></canvas><article><small>IKEA　/　601.685.29</small><h1>LERBERG 勒伯格</h1><small>60 × 35 × 148 cm　·　白色</small><small id=legend></small></article><div id=tools><button id=pan class=on>平移</button><button id=rotate>旋转</button><button id=center>回正</button></div><div id=tags></div><div class=bar id=views></div></section>
+<aside><flex><h2>整架方案</h2><small id=total></small></flex><div class=grid id=plans></div>
+<flex><label><input id=show type=checkbox> <b>正面帘子</b></label><button class=link id=config>尺寸与开合 ▾</button></flex>
+<div id=fabric hidden><flex><label>挂杆宽 <input id=rod type=number min=30 max=180 step=.5></label><label>帘长 <input id=drop type=number min=10 max=350 step=.1></label><small>cm</small></flex>
+<flex><label>褶量 <select id=full><option>1.2</option><option>1.5</option><option>2</option></select> 倍</label><label>颜色 <select id=tone><option>亚麻白</option><option>鼠尾草绿</option><option>雾蓝</option></select></label></flex>
+<flex><span>闭合</span><input aria-label="帘子开合" type=range min=0 max=100 id=opening><span>打开</span></flex>
+<button id=resetDrop class=link hidden>恢复默认离地 2 cm</button><br><b id=order></b><small id=hint></small></div><hr>
+<flex><h2>分层设计</h2><button class=link id=clear></button></flex><div class=grid id=levels></div>
+<flex><small id=space></small><button class=link id=edit>修改</button></flex><hr>
+<flex><b>本层盒型</b><button class=link id=all>应用到全部层</button></flex><div class=grid id=kinds></div><flex><b>堆叠网格</b><label><input type=checkbox id=auto> 自动均分尺寸</label></flex>
+<div id=matrix><div id=cells></div><div><div id=cols></div><div id=rows></div></div></div>
+<small id=maxn></small><hr><flex><h3 style="margin:0">单箱外尺寸 · cm</h3><button class=link id=swap>⇄ 宽深互换</button></flex><div id=dims></div><flex><small id=heightNote></small><button class=link id=fitHeight>填满层高</button></flex>
+<flex style="margin:18px 0"><b>箱体颜色</b><div id=colors></div></flex>
+<div id=result></div></aside></main>
+<footer><small id=ikeaInfo>默认拖动平移 · 切换旋转或按住 Shift 拖动 · 点击层号调整　｜　净尺寸初始为估算，购买前请实测。每层含箱限重 10 kg，须牢固固定到墙面。　<a href="https://www.ikea.cn/cn/zh/p/lerberg-le-bo-ge-ge-ban-gui-bai-se-60168529/" target=_blank>宜家商品页 ↗</a></small><small id=customInfo hidden>按图将 95 × 50 cm 作为可用宽深，顶层限高暂设 50 cm。购买前请复核立柱内净宽、有效深度和每层承重。</small></footer>
+<dialog id=modal></dialog><script>/*APP*/</script></html>
