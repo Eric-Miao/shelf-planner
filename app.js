@@ -14,7 +14,7 @@ const models=[
  {id:'ikea',group:'IKEA',dimensions:'60 × 35 × 148 cm',title:'LERBERG 勒伯格',brand:'IKEA　/　601.685.29',key:'layerV1',sizes:[[56,13,25],[56,18,31],[56,23,31],[56,29,42]]},
  {id:'custom',group:'Customize',dimensions:'95 × 50 cm',title:'定制四层柜',brand:'CUSTOMIZE　/　01',key:'layerCustom1',sizes:[[95,50,50],[95,50,49],[95,50,49],[95,50,43]]}
 ]
-let model,cache={},testing=false
+let model,cache={},syncBins,previousBin
 
 let sizes,measured=false,sel=2,plan=0,boxes,view=0,angle=.48,tilt=.19,empty=false
 function divide(i,b){
@@ -26,6 +26,7 @@ function divide(i,b){
 let kinds,curtain
 const types=['斜口堆叠盒','抽屉盒','带盖箱']
 function preset(p){
+ previousBin=null
 kinds=p===1?[0,1,0,1]:[2,2,2,2]
 plan=p;empty=false
 boxes=sizes.map(([w,d,h],i)=>{
@@ -40,7 +41,7 @@ return [Math.max(3,Math.floor((w-2-Math.max(0,n-1))/(n||2))),Math.max(1,Math.flo
 }
 function selectModel(index){
  model=models[index];customRack=model.group==='Customize'
- let saved=cache[model.key];if(testing&&saved)saved=JSON.parse(JSON.stringify(saved))
+ let saved=cache[model.key]
  try{saved??=JSON.parse(store.getItem(model.key))}catch{}
  sel=2;measured=false;sizes=model.sizes.map(r=>r.slice())
  preset(customRack?1:0)
@@ -321,13 +322,15 @@ for(let id of ['rod','drop','full','tone','opening']){
  }
  refresh()
  }}
-$('all').onclick=()=>{kinds.fill(kinds[sel]);empty=false;refresh()}
+$('all').onclick=()=>{boxes.forEach((b,i)=>{if(kinds[i]!==kinds[sel])b[7]=null});kinds.fill(kinds[sel]);empty=false;refresh()}
 function refresh(){
 fabricUI()
-buttons('kinds',types.map((t,i)=>'<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+['M3 16L13 15 23 4H44V24L34 30H7Z M3 16L31 17 35 30 M31 17L38 5 M13 15V6L23 4','M4 9H35V30H4Z M4 9L14 3H44V24L35 30V9L44 3 M7 12H32V27H7Z M16 16H23','M5 13V30H35L44 24V8 M3 8H35L45 3H14Z M3 8V13H35L45 8V3 M35 8V13 M15 19H24'][i]+'"/></svg>'+t),kinds[sel],i=>{kinds[sel]=i;empty=false;refresh()})
+syncBins?.()
+$('undoBin').hidden=!previousBin||previousBin.layer!==sel
+buttons('kinds',types.map((t,i)=>'<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+['M3 16L13 15 23 4H44V24L34 30H7Z M3 16L31 17 35 30 M31 17L38 5 M13 15V6L23 4','M4 9H35V30H4Z M4 9L14 3H44V24L35 30V9L44 3 M7 12H32V27H7Z M16 16H23','M5 13V30H35L44 24V8 M3 8H35L45 3H14Z M3 8V13H35L45 8V3 M35 8V13 M15 19H24'][i]+'"/></svg>'+t),kinds[sel],i=>{if(kinds[sel]!==i)boxes[sel][7]=null;kinds[sel]=i;empty=false;refresh()})
 let row=boxes[sel],[w,d,h,n,k]=row,[W,D,H]=sizes[sel],f=fit(sel),m=d>D||h>H?0:Math.floor((W+1)/(w+1)+1e-9)
-if(!testing)cache[model.key]={boxes,sizes,plan,measured,sel,kinds,curtain}
-if(!testing)try{store.setItem(model.key,JSON.stringify(cache[model.key]));store.setItem('layerSelected',model.id)}catch{}
+cache[model.key]={boxes,sizes,plan,measured,sel,kinds,curtain}
+try{store.setItem(model.key,JSON.stringify(cache[model.key]));store.setItem('layerSelected',model.id)}catch{}
 $('total').textContent='可放 '+boxes.reduce((s,b,i)=>s+(valid(i)?b[3]*b[5]:0),0)+' 个箱子'
 buttons('plans',['均衡搭配','小物堆叠','大箱收纳','空架'].map((t,i)=>'<div class=mini>'+[2,3,1,1].map((a,j)=>j===i?Array.from({length:a},(_,l)=>'<i style="width:'+([25,16,49,52][i])+'px;height:'+([21+l*7,19,28,24][i])+'px;'+(i===3?'background:white;border:dashed 1px #999':'')+'"></i>').join(''):'').join('')+'</div>'+t),plan,preset)
 buttons('levels',names,sel,i=>sel=i)
@@ -452,45 +455,28 @@ store=await createStore([...models.map(m=>m.key),'layerSelected','binLibrary'])
 let initial=1
 try{let idx=models.findIndex(m=>m.id===store.getItem('layerSelected'));if(idx>=0)initial=idx}catch{}
 selectModel(initial)
-const stage=$('stage'),trial=$('trial')
-function installBin(o){
- if(model!==models[o.target])selectModel(o.target)
- sel=o.layer
- boxes[sel]=[...o.size,o.cols,boxes[sel][4],o.rows,false,o.name]
- kinds[sel]=o.kind
- custom();refresh()
+$('seeBox').onclick=()=>$('stage').scrollIntoView({block:'center'})
+$('undoBin').onclick=()=>{
+ if(!previousBin||previousBin.layer!==sel)return
+ boxes[sel]=previousBin.box;kinds[sel]=previousBin.kind
+ previousBin=null;custom();refresh()
 }
-candidateLibrary({
- store,models,types,
- current:()=>({target:models.indexOf(model),layer:sel,bin:{size:boxes[sel].slice(0,3),kind:kinds[sel]}}),
- space:index=>{
-  let m=models[index]
-  return cache[m.key]?.sizes||JSON.parse(store.getItem(m.key)||'null')?.sizes||m.sizes
- },
- preview(o,done){
-  const original=models.indexOf(model),prev=[angle,tilt,view,empty,panX,panY]
-  testing=true
-  $('trialStage').append(stage)
-  trial.showModal()
-  selectModel(o.target)
-  curtain.show=false
-  installBin(o)
-  $('trialTitle').textContent=o.name+' · '+names[sel]+' · '+o.cols+' 列 × '+o.rows+' 层'
-  $('trialSpace').textContent='余宽 / 深 / 高　'+fit(sel).join(' / ')+' cm'
-  trial.scrollTop=0
-  $('cancelTrial').onclick=()=>trial.close('cancel')
-  $('commitTrial').onclick=()=>trial.close('commit')
-  trial.returnValue='cancel'
-  trial.onclose=()=>{
-   document.querySelector('main').insertBefore(stage,document.querySelector('aside'))
-   testing=false
-   selectModel(original)
-   ;[angle,tilt,view,empty,panX,panY]=prev
-   refresh()
-   done(trial.returnValue==='commit')
+syncBins=candidateLibrary({
+ store,types,
+ current:()=>({space:sizes[sel],bin:{name:boxes[sel][7],size:boxes[sel].slice(0,3),kind:kinds[sel]}}),
+ apply(o){
+  const old=boxes[sel]
+  previousBin={layer:sel,box:old.slice(),kind:kinds[sel]}
+  if(!o){old[7]=null;old[6]=false}
+  else{
+   const [w,d,h]=o.size,[W,D,H]=sizes[sel]
+   const cols=Math.min(old[3]||1,Math.floor((W+1)/(w+1)+1e-8))
+   const rows=old[3]?Math.min(old[5],Math.floor(H/h+1e-8)):1
+   boxes[sel]=[w,d,h,cols,o.color??old[4],rows,false,o.name]
+   kinds[sel]=o.kind
   }
- },
- apply(o){installBin(o);stage.scrollIntoView({block:'center'})}
+  custom();refresh()
+ }
 })
 if(window.ResizeObserver)new ResizeObserver(()=>{panX=panY=0;draw()}).observe($('stage'))
 else window.addEventListener('resize',draw)

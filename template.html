@@ -81,21 +81,16 @@ flex[hidden],div[hidden],form[hidden]{display:none!important}
 #catalog{padding:19px}#catalog input,#catalog select{width:100%;display:block;padding:10px 7px;border:1px solid #dce2db;border-radius:8px;margin:6px 0 10px;font-size:15px;color:inherit;background:white}
 #catalog .grid{margin:10px 0}
 #catalog .link{min-height:36px;white-space:nowrap}
-#layerFits button{width:100%;margin:3px 0;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:7px 12px;font-size:13px}
-#layerFits small{display:block;font-size:12px}
-#layerFits button:disabled{background:#f7f6f3;color:#986445;border-color:#eee;cursor:default}
-#layerFits b{max-width:57%}
-#trialAction{margin-top:10px}
-#trial{width:min(96vw,780px);padding:12px}
-#trialTitle{max-width:72%;overflow-wrap:anywhere}
-#trialStage section{margin:8px 0;position:relative;top:auto;min-height:0;height:60vh;height:clamp(320px,60dvh,740px)}
-#trial .tag{pointer-events:none}
-#trial button{white-space:nowrap}
-#trial #views button:last-child{display:none}
+#useBox{margin:0 0 16px;padding:12px;background:#eff4ee;border-radius:12px}
+#layerBox{margin:9px 0 5px;width:100%;min-width:0;padding:11px 6px;font:inherit;background:white;color:#213d34;border:1px solid #b7cec3;border-radius:8px;text-overflow:ellipsis}
+#useBox button{background:transparent}
+#fitBin{display:block;line-height:1.5;font-size:12px}
+#seeBox{display:none}
+@media(max-width:760px){#seeBox{display:block;margin-top:8px}}
 </style>
 <header><flex><button id=openLib aria-label="打开柜型库">☰ 柜型</button><svg width="33" height="36" viewBox="0 0 36 36" fill="none" stroke="#216953" stroke-width="3" stroke-linejoin="round"><path d="M3 10L18 3 33 10 18 17Z M3 18L18 25 33 18 M3 26L18 33 33 26"/></svg><strong>层间</strong><small>｜　收纳规划器</small></flex><flex><button id=measure>校准层板</button><button class=solid id=list>查看清单 ↗</button></flex></header>
 <dialog id=drawer></dialog><main><div id=library><nav id=racks aria-label="柜型库"><flex><h2>柜型库</h2><button id=fold class=link aria-label="收起柜型库">收起 ‹</button></flex><input type=search id=findRack placeholder="搜索品牌、柜型或货号" aria-label="搜索柜型"><div id=groups></div><p id=noMatch hidden>没有匹配的柜型</p></nav></div><section id=stage><canvas id=c></canvas><article><small>IKEA　/　601.685.29</small><h1>LERBERG 勒伯格</h1><small>60 × 35 × 148 cm　·　白色</small><small id=legend></small></article><div id=tools><button id=pan class=on>平移</button><button id=rotate>旋转</button><button id=center>回正</button></div><div id=tags></div><div class=bar id=views></div></section>
-<aside><button id=openBins>备选箱库<span id=binCount></span><span style="float:right">录入尺寸 / 试放 →</span></button><flex><h2>整架方案</h2><small id=total></small></flex><div class=grid id=plans></div>
+<aside><button id=openBins>备选箱库<span id=binCount></span><span style="float:right">录入 / 管理 →</span></button><flex><h2>整架方案</h2><small id=total></small></flex><div class=grid id=plans></div>
 <flex><label><input id=show type=checkbox> <b>正面帘子</b></label><button class=link id=config>尺寸与开合 ▾</button></flex>
 <div id=fabric hidden><flex><label>挂杆宽 <input id=rod type=number min=30 max=180 step=.5></label><label>帘长 <input id=drop type=number min=10 max=350 step=.1></label><small>cm</small></flex>
 <flex><label>褶量 <select id=full><option>1.2</option><option>1.5</option><option>2</option></select> 倍</label><label>颜色 <select id=tone><option>亚麻白</option><option>鼠尾草绿</option><option>雾蓝</option></select></label></flex>
@@ -103,6 +98,7 @@ flex[hidden],div[hidden],form[hidden]{display:none!important}
 <button id=resetDrop class=link hidden>恢复默认离地 2 cm</button><br><b id=order></b><small id=hint></small></div><hr>
 <flex><h2>分层设计</h2><button class=link id=clear></button></flex><div class=grid id=levels></div>
 <flex><small id=space></small><button class=link id=edit>修改</button></flex><hr>
+<div id=useBox><flex><label for=layerBox><b>本层选箱</b></label><button id=undoBin class=link hidden>撤销换箱</button></flex><select id=layerBox></select><small id=fitBin></small><button class=link id=seeBox>查看上架效果 ↑</button></div>
 <flex><b>本层盒型</b><button class=link id=all>应用到全部层</button></flex><div class=grid id=kinds></div><flex><b>堆叠网格</b><label><input type=checkbox id=auto> 自动均分尺寸</label></flex>
 <div id=matrix><div id=cells></div><div><div id=cols></div><div id=rows></div></div></div>
 <small id=maxn></small><hr><flex><h3 style="margin:0">单箱外尺寸 · cm</h3><button class=link id=swap>⇄ 宽深互换</button></flex><div id=dims></div><flex><small id=heightNote></small><button class=link id=fitHeight>填满层高</button></flex>
@@ -116,17 +112,11 @@ flex[hidden],div[hidden],form[hidden]{display:none!important}
 <label>名称<input id=binName maxlength=36 placeholder="例如：白色抽屉盒"></label>
 <div class=grid><label>宽<input type=number required min=3 max=300 step=.1></label><label>深<input type=number required min=3 max=300 step=.1></label><label>高<input type=number required min=3 max=300 step=.1></label></div>
 <label>盒型<select id=binKind></select></label>
-<div class=grid><button type=button id=backBin>取消</button><button class=solid>保存并选层</button></div>
+<div class=grid><button type=button id=backBin>取消</button><button class=solid>保存到箱库</button></div>
 </form>
 <div id=pickBin hidden>
-<flex><b>选择箱子</b><button id=addBin class=link>＋ 新增箱子</button></flex>
+<flex><b>已录入的箱子</b><button id=addBin class=link>＋ 新增箱子</button></flex>
 <select id=binSelect aria-label="选择备选箱"></select>
-<flex><small id=orient></small><button class=link id=turnBin>宽深互换</button></flex>
-<flex><button id=editBin class=link>编辑尺寸</button><button id=removeBin class=link>移出箱库</button></flex><hr>
-<b>选择柜型和层板</b><select id=targetRack aria-label="目标柜型"></select>
-<flex><small>可用宽 × 深 × 高 · cm</small><small>可排网格上限</small></flex>
-<div id=layerFits></div><small id=fitHelp></small>
-<div id=trialAction><flex><label>横向列数<select id=binCols></select></label><label>堆叠层数<select id=binRows></select></label><button class=solid id=tryBin>3D 试放</button></flex></div>
-</div></dialog>
-<dialog id=trial><flex><b id=trialTitle></b><button id=cancelTrial>返回</button></flex><div id=trialStage></div><flex><small id=trialSpace></small><button class=solid id=commitTrial>替换本层</button></flex></dialog>
+<flex><small id=orient></small></flex>
+<flex><button id=editBin class=link>编辑尺寸</button><button id=removeBin class=link>移出箱库</button></flex><small>保存后，在「分层设计」的「本层选箱」中直接使用。</small></div></dialog>
 <dialog id=modal></dialog><script>/*APP*/</script></html>
