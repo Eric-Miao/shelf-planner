@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {candidateLibrary} from './candidates.js'
 import {createStore} from './storage.js'
 let store
 const $=id=>document.getElementById(id),names=['顶层','第二层','第三层','底层'],palette=['#acbda6','#e2c49e','#e9e4d9','#90acbb','#ca927b']
@@ -7,16 +8,17 @@ let ys,customRack=false
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...children){this.textContent='';this.append(...children)}
 for(let dialog of document.querySelectorAll('dialog'))if(!dialog.showModal){
  dialog.showModal=()=>{dialog.open=true;dialog.setAttribute('open','')}
- dialog.close=()=>{dialog.open=false;dialog.removeAttribute('open')}
+ dialog.close=value=>{dialog.returnValue=value||'';dialog.open=false;dialog.removeAttribute('open');dialog.onclose?.()}
 }
 const models=[
  {id:'ikea',group:'IKEA',dimensions:'60 × 35 × 148 cm',title:'LERBERG 勒伯格',brand:'IKEA　/　601.685.29',key:'layerV1',sizes:[[56,13,25],[56,18,31],[56,23,31],[56,29,42]]},
  {id:'custom',group:'Customize',dimensions:'95 × 50 cm',title:'定制四层柜',brand:'CUSTOMIZE　/　01',key:'layerCustom1',sizes:[[95,50,50],[95,50,49],[95,50,49],[95,50,43]]}
 ]
-let model,cache={}
+let model,cache={},testing=false
 
 let sizes,measured=false,sel=2,plan=0,boxes,view=0,angle=.48,tilt=.19,empty=false
 function divide(i,b){
+ b[7]=null
  let [W,D,H]=sizes[i],n=b[3]||1,r=b[5]
  const floor=x=>Math.max(3,Math.floor(x*10+1e-6)/10)
  b[0]=floor((W-2-(n-1))/n);b[1]=floor(D-1);b[2]=n===1&&r===1?H:floor((H-2)/r)
@@ -38,7 +40,7 @@ return [Math.max(3,Math.floor((w-2-Math.max(0,n-1))/(n||2))),Math.max(1,Math.flo
 }
 function selectModel(index){
  model=models[index];customRack=model.group==='Customize'
- let saved=cache[model.key]
+ let saved=cache[model.key];if(testing&&saved)saved=JSON.parse(JSON.stringify(saved))
  try{saved??=JSON.parse(store.getItem(model.key))}catch{}
  sel=2;measured=false;sizes=model.sizes.map(r=>r.slice())
  preset(customRack?1:0)
@@ -324,8 +326,8 @@ function refresh(){
 fabricUI()
 buttons('kinds',types.map((t,i)=>'<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+['M3 16L13 15 23 4H44V24L34 30H7Z M3 16L31 17 35 30 M31 17L38 5 M13 15V6L23 4','M4 9H35V30H4Z M4 9L14 3H44V24L35 30V9L44 3 M7 12H32V27H7Z M16 16H23','M5 13V30H35L44 24V8 M3 8H35L45 3H14Z M3 8V13H35L45 8V3 M35 8V13 M15 19H24'][i]+'"/></svg>'+t),kinds[sel],i=>{kinds[sel]=i;empty=false;refresh()})
 let row=boxes[sel],[w,d,h,n,k]=row,[W,D,H]=sizes[sel],f=fit(sel),m=d>D||h>H?0:Math.floor((W+1)/(w+1)+1e-9)
-cache[model.key]={boxes,sizes,plan,measured,sel,kinds,curtain}
-try{store.setItem(model.key,JSON.stringify(cache[model.key]));store.setItem('layerSelected',model.id)}catch{}
+if(!testing)cache[model.key]={boxes,sizes,plan,measured,sel,kinds,curtain}
+if(!testing)try{store.setItem(model.key,JSON.stringify(cache[model.key]));store.setItem('layerSelected',model.id)}catch{}
 $('total').textContent='可放 '+boxes.reduce((s,b,i)=>s+(valid(i)?b[3]*b[5]:0),0)+' 个箱子'
 buttons('plans',['均衡搭配','小物堆叠','大箱收纳','空架'].map((t,i)=>'<div class=mini>'+[2,3,1,1].map((a,j)=>j===i?Array.from({length:a},(_,l)=>'<i style="width:'+([25,16,49,52][i])+'px;height:'+([21+l*7,19,28,24][i])+'px;'+(i===3?'background:white;border:dashed 1px #999':'')+'"></i>').join(''):'').join('')+'</div>'+t),plan,preset)
 buttons('levels',names,sel,i=>sel=i)
@@ -354,7 +356,7 @@ $('cells').replaceChildren(...Array.from({length:cols*rows},(_,j)=>{
 $('heightNote').textContent=!n?'本层留空':f[2]===0?'已填满 · 高度无余量':f[2]>0?'余高 '+f[2]+' cm':'超高 '+(-f[2])+' cm'
 $('fitHeight').textContent=f[2]===0?'留高 2 cm':'填满层高'
 $('fitHeight').disabled=!n
-$('fitHeight').onclick=()=>{row[2]=Math.max(3,Math.floor((H-(f[2]===0?2:0))*10/r+1e-6)/10);row[6]=false;custom();refresh()}
+$('fitHeight').onclick=()=>{row[7]=null;row[2]=Math.max(3,Math.floor((H-(f[2]===0?2:0))*10/r+1e-6)/10);row[6]=false;custom();refresh()}
 $('maxn').textContent=row[6]&&n===1&&r===1?'单箱自动填满层高 · 预留宽 2、深 1 cm':row[6]?'点格子选布局 · 预留宽 2、深 1、高 2 cm，列距 1 cm':'固定单盒尺寸 · 最多 '+m+' 列 × '+(m?Math.floor(H/h+1e-8):0)+' 层（列距 1 cm）'
 $('result').className='note '+(n&&!valid(sel)?'bad':'')
 $('result').innerHTML=!n?'本层已留空，选择网格即可试放。':!valid(sel)?'<b>放不下 · '+f.map((v,j)=>v<0?'宽深高'[j]+'超出 '+(-v)+' cm':'').filter(Boolean).join('，')+'</b><br>本层箱子暂不显示，请调整尺寸或数量。':'<b>✓ '+(measured?'按输入尺寸可放':'预计可放')+' '+n+' 列 × '+r+' 层，共 '+n*r+' 盒 · '+(f[0]<2||f[1]<1||f[2]<2?'余量偏小':'留有取放空间')+'</b><br>余宽 '+f[0]+'　余深 '+f[1]+'　余高 '+f[2]+' cm'+(f[2]===0?'<br>高度无余量，请核对箱盖和取放间隙。':'')+(r>1?'<br>'+['斜口朝前，请确认叠放后开口仍方便伸手。','请在架前留出抽屉拉开的空间。','取下层物品需搬开上层箱子。'][kinds[sel]]:'')
@@ -364,7 +366,7 @@ for(let j=0;j<3;j++){
 let div=document.createElement('div');div.className='row dim';div.innerHTML='<label>'+['宽度','深度','高度'][j]+'</label>'+['range','number'].map(t=>'<input aria-label="箱'+ '宽深高'[j]+'" type='+t+' min=3 max=100 step=.1>').join('')
 $('dims').append(div)
 for(let el of div.querySelectorAll('input')){
-el.oninput=()=>{if(el.value&&el.validity.valid){boxes[sel][6]=false;boxes[sel][j]=+el.value;if(!boxes[sel][3])boxes[sel][3]=1;custom();refresh()}}
+el.oninput=()=>{if(el.value&&el.validity.valid){boxes[sel][7]=null;boxes[sel][6]=false;boxes[sel][j]=+el.value;if(!boxes[sel][3])boxes[sel][3]=1;custom();refresh()}}
 el.onchange=()=>el.value=boxes[sel][j]
 }}
 let modal=$('modal')
@@ -374,10 +376,10 @@ modal.querySelector('button').onclick=()=>modal.close()
 modal.querySelector('form').onsubmit=e=>{e.preventDefault();let inputs=modal.querySelectorAll('input');sizes=sizes.map((s,i)=>s.map((_,j)=>+inputs[i*3+j].value));boxes.forEach((b,i)=>{if(b[6])divide(i,b)});measured=true;plan=-1;modal.close();refresh()}
 modal.showModal()}
 $('list').onclick=()=>{
-let lines=boxes.map(([w,d,h,n,k,r],i)=>names[i]+'　'+(!n?'留空':types[kinds[i]]+' '+w+' × '+d+' × '+h+' cm　'+n+' 列 × '+r+' 层，共 '+n*r+' 盒 '+['鼠尾草绿','浅木色','米白','雾蓝','陶粉'][boxes[i][4]]+(valid(i)?'':'（放不下）')))
+let lines=boxes.map(([w,d,h,n,k,r],i)=>names[i]+'　'+(!n?'留空':(boxes[i][7]?boxes[i][7]+' · ':'')+types[kinds[i]]+' '+w+' × '+d+' × '+h+' cm　'+n+' 列 × '+r+' 层，共 '+n*r+' 盒 '+['鼠尾草绿','浅木色','米白','雾蓝','陶粉'][boxes[i][4]]+(valid(i)?'':'（放不下）')))
 if(curtain.show)lines.push('正面帘 · '+$('tone').value+' · 挂杆 '+curtain.rod+' cm · '+curtain.full+' 倍褶量 · '+orderText()+(customRack?'。架顶垂挂':'。沿前柱斜挂，按斜长估算')+'，实测后订购，不含缝份。')
 let note='宽 × 深 × 高，含盖、把手等最大外尺寸。'+(measured?'按输入净尺寸计算。':customRack?'按图规划，购买前请复核净尺寸。':'净尺寸为估算，购买前请实测。')+'列间距 1 cm，按单盒外高相加估算，请确认可堆叠层数和实际总高。'+(customRack?'定制柜承重请向厂家确认。':'每层总重不超过 10 kg，架子须固定到墙面。')
-modal.innerHTML='<h2>'+model.title+' 收纳清单</h2><p>'+note+'</p><hr>'+lines.map(l=>'<p>'+l+'</p>').join('')+'<hr><flex><button>返回</button>' + (MINITOOL?'<small>可截图保存清单</small>':'<a download="'+model.title+'收纳清单.txt">下载清单 ↓</a>') + '</flex>'
+modal.innerHTML='<h2>'+model.title+' 收纳清单</h2><p>'+note+'</p><hr>'+lines.map(l=>'<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>').join('')+'<hr><flex><button>返回</button>' + (MINITOOL?'<small>可截图保存清单</small>':'<a download="'+model.title+'收纳清单.txt">下载清单 ↓</a>') + '</flex>'
 if(!MINITOOL)modal.querySelector('a').href='data:text/plain;charset=utf-8,'+encodeURIComponent([model.title, note,...lines].join('\n'));modal.querySelector('button').onclick=()=>modal.close();modal.showModal()}
 let start
 function setMode(value){
@@ -446,10 +448,50 @@ function search(){
 }
 $('findRack').oninput=search;search()
 async function boot(){
-store=await createStore([...models.map(m=>m.key),'layerSelected'])
+store=await createStore([...models.map(m=>m.key),'layerSelected','binLibrary'])
 let initial=1
 try{let idx=models.findIndex(m=>m.id===store.getItem('layerSelected'));if(idx>=0)initial=idx}catch{}
 selectModel(initial)
+const stage=$('stage'),trial=$('trial')
+function installBin(o){
+ if(model!==models[o.target])selectModel(o.target)
+ sel=o.layer
+ boxes[sel]=[...o.size,o.cols,boxes[sel][4],o.rows,false,o.name]
+ kinds[sel]=o.kind
+ custom();refresh()
+}
+candidateLibrary({
+ store,models,types,
+ current:()=>({target:models.indexOf(model),layer:sel,bin:{size:boxes[sel].slice(0,3),kind:kinds[sel]}}),
+ space:index=>{
+  let m=models[index]
+  return cache[m.key]?.sizes||JSON.parse(store.getItem(m.key)||'null')?.sizes||m.sizes
+ },
+ preview(o,done){
+  const original=models.indexOf(model),prev=[angle,tilt,view,empty,panX,panY]
+  testing=true
+  $('trialStage').append(stage)
+  trial.showModal()
+  selectModel(o.target)
+  curtain.show=false
+  installBin(o)
+  $('trialTitle').textContent=o.name+' · '+names[sel]+' · '+o.cols+' 列 × '+o.rows+' 层'
+  $('trialSpace').textContent='余宽 / 深 / 高　'+fit(sel).join(' / ')+' cm'
+  trial.scrollTop=0
+  $('cancelTrial').onclick=()=>trial.close('cancel')
+  $('commitTrial').onclick=()=>trial.close('commit')
+  trial.returnValue='cancel'
+  trial.onclose=()=>{
+   document.querySelector('main').insertBefore(stage,document.querySelector('aside'))
+   testing=false
+   selectModel(original)
+   ;[angle,tilt,view,empty,panX,panY]=prev
+   refresh()
+   done(trial.returnValue==='commit')
+  }
+ },
+ apply(o){installBin(o);stage.scrollIntoView({block:'center'})}
+})
 if(window.ResizeObserver)new ResizeObserver(()=>{panX=panY=0;draw()}).observe($('stage'))
 else window.addEventListener('resize',draw)
 }

@@ -22,3 +22,9 @@ unzip -t shelf-planner.zip
 源码位于 app.js、template.html 和 storage.js。build.mjs 使用 esbuild 将 Three.js 打包到本地。第三方许可见 THREE-LICENSE.txt。
 
 小红书 ZIP 根目录含 index.html 和 app.js。容器版优先使用平台 Storage，无法使用时仅保留当前会话。提交前请在创服平台模拟器、Android 和 iOS 真机验证同一包。
+
+## 备选箱试放
+
+在「备选箱库」录入含把手的外尺寸和盒型，可跨柜型比较各层余量。选择目标层、列数和堆叠层数后点「3D 试放」。试放会暂时隐藏帘子，返回时原方案不变，点击「替换本层」后才写入目标层。确认后的尺寸独立于箱库，编辑备选项不会改动已有布局。
+
+小红书版在 mini.css 里为顶部返回控件和底部手势区预留空间，普通网页版不加载这份样式。

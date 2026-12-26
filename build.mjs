@@ -14,7 +14,7 @@ for(const mini of [true,false]){
  const js='/*! '+readFileSync('THREE-LICENSE.txt','utf8')+' */\n'+result.outputFiles[0].text
  if(mini){
   writeFileSync('mini/app.js',js)
-  writeFileSync('mini/index.html',template.replace(/<a href="https:.*?<\/a>/,'').replace('<script>/*APP*/</script>','<script src="./app.js"></script>'))
+  writeFileSync('mini/index.html',template.replace('</style>',()=>readFileSync('mini.css','utf8')+'</style>').replace(/<a href="https:.*?<\/a>/,'').replace('<script>/*APP*/</script>','<script src="./app.js"></script>'))
  }else writeFileSync('index.html',template.replace('/*APP*/',()=>js))
 }
 execFileSync('zip',['-Xq','../shelf-planner.zip','index.html','app.js'],{cwd:'mini'})
